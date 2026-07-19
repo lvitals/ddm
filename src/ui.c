@@ -51,6 +51,12 @@ static void draw_text_centered(struct ddm_renderer *r, struct ddm_font *font,
     draw_text(r, font, text, cx - (float)w * 0.5f, y, color);
 }
 
+static int centered_text_x(struct ddm_font *font, const char *text, int width)
+{
+    int w = font_text_width(font, text);
+    return (width - w) / 2;
+}
+
 static void draw_cursor_arrow(struct ddm_renderer *r, float x, float y);
 
 void ui_init(struct ui_state *ui, struct ddm_config *cfg,
@@ -157,15 +163,11 @@ static void ui_render_field(struct ui_state *ui, struct ddm_renderer *r)
 
     if (ui->input_mode == INPUT_USERNAME || ui->input_mode == INPUT_USER_PICK) {
         if (ui->username_len > 0) {
-            if (ui->input_mode == INPUT_USER_PICK)
-                draw_text_centered(r, ui->font, ui->username,
-                                   fw / 2, baseline_y, t->field_text);
-            else
-                draw_text(r, ui->font, ui->username, FIELD_PAD,
-                          baseline_y, t->field_text);
+            draw_text_centered(r, ui->font, ui->username,
+                               fw / 2, baseline_y, t->field_text);
         } else {
-            draw_text(r, ui->font, "username", FIELD_PAD,
-                      baseline_y, field_placeholder(t->field_text));
+            draw_text_centered(r, ui->font, "username", fw / 2,
+                               baseline_y, field_placeholder(t->field_text));
         }
     } else {
         if (ui->password_len > 0) {
@@ -173,22 +175,23 @@ static void ui_render_field(struct ui_state *ui, struct ddm_renderer *r)
             int dlen = ui->password_len < 127 ? ui->password_len : 127;
             memset(dots, '*', dlen);
             dots[dlen] = '\0';
-            draw_text(r, ui->font, dots, FIELD_PAD,
-                      baseline_y, t->field_text);
+            draw_text_centered(r, ui->font, dots, fw / 2,
+                               baseline_y, t->field_text);
         } else {
-            draw_text(r, ui->font, "password", FIELD_PAD,
-                      baseline_y, field_placeholder(t->field_text));
+            draw_text_centered(r, ui->font, "password", fw / 2,
+                               baseline_y, field_placeholder(t->field_text));
         }
     }
 
     if (ui->input_mode == INPUT_USERNAME) {
         int tw = font_text_width(ui->font, ui->username);
-        ui->cursor_x_rel = FIELD_PAD + tw;
+        ui->cursor_x_rel = centered_text_x(ui->font, ui->username, fw) + tw;
     } else if (ui->input_mode == INPUT_USER_PICK) {
-        ui->cursor_x_rel = FIELD_PAD;
+        ui->cursor_x_rel = centered_text_x(ui->font, ui->username, fw);
     } else {
         int tw = ui->password_len * (int)(font_h * 0.65f);
-        ui->cursor_x_rel = FIELD_PAD + tw;
+        int text_x = (fw - tw) / 2;
+        ui->cursor_x_rel = text_x + tw;
     }
     ui->cursor_y_rel = (fh - font_h) / 2;
 
@@ -421,12 +424,12 @@ void ui_render(struct ui_state *ui, struct ddm_renderer *r)
                     item_rad,
                     (struct ddm_color){0.3, 0.34, 0.44, 1});
             }
-            draw_text(r, ui->font, ui->sessions[i].name,
-                      px + PANEL_PAD + FIELD_PAD,
-                      item_y + (FIELD_HEIGHT - font_h) / 2 + font_h,
-                      i == ui->selected_session
-                          ? (struct ddm_color){1,1,1,1}
-                          : (struct ddm_color){0.7,0.7,0.7,1});
+            draw_text_centered(r, ui->font, ui->sessions[i].name,
+                               px + PANEL_PAD + fw / 2,
+                               item_y + (FIELD_HEIGHT - font_h) / 2 + font_h,
+                               i == ui->selected_session
+                                   ? (struct ddm_color){1,1,1,1}
+                                   : (struct ddm_color){0.7,0.7,0.7,1});
         }
     }
 
