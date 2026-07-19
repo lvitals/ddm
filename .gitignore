@@ -1,0 +1,10 @@
+*.o
+*.d
+/ddm
+/ddmc
+/theme.ddmt
+/build
+/build-dev
+pkg/
+preview*.png
+ddm.service.tmp

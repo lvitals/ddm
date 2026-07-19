@@ -1,0 +1,39 @@
+# DDM Theme Configuration
+# Colors: 6-digit hex (#rrggbb) or 8-digit hex (#rrggbbaa)
+# Strings: double-quoted
+#
+# mode = "drm"      # bare TTY via KMS (default; use with systemd on tty1)
+# mode = "wayland"  # overlay on wlroots compositor (Hyprland, Sway) for dev testing
+
+background_color = "#141418"
+panel_bg_color = "#29292ee8"
+accent_color = "#00bfff"
+text_color = "#ffffffe6"
+field_bg_color = "#333336"
+field_text_color = "#ffffffe6"
+
+font = "JetBrainsMono Nerd Font"
+# font_path = "/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"  # direct path, skips fontconfig (~50ms faster)
+font_size = 18
+panel_width = 500
+corner_radius = 16
+
+# Logo: auto-detected at build from /etc/os-release (ID, then ID_LIKE).
+# Override manually: logo_path = "/path/to/logo.png"
+# Bundled logos/: arch debian endeavouros fedora gentoo manjaro nixos opensuse ubuntu
+# bg_max_width = 1280   # ddmc downscales bg into STE2 (default 1280)
+# bg_max_height = 720
+
+# Sessions are auto-discovered from wayland-sessions directories under
+# XDG_DATA_DIRS (freedesktop Desktop Entry spec, same mechanism GDM uses).
+# Any installed DE/WM shows up on its own, sorted alphabetically. No
+# default_session means the greeter opens on the first one found; set this to
+# pin a specific session's Name= instead.
+# default_session = "dwl"
+
+# Optional configured user. Last successful users are remembered automatically.
+# autologin_user = "username"
+autologin_delay = 0
+numlock = true
+# sessions_dir = "/usr/share/wayland-sessions"
+# session = "name|/path/to/exec"   # manual override, bypasses auto-discovery

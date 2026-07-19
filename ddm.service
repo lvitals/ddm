@@ -1,0 +1,42 @@
+[Unit]
+Description=DDM — stateless DRM/KMS login bootstrapper
+Documentation=file:/usr/share/doc/ddm/README.md
+DefaultDependencies=no
+After=systemd-user-sessions.service
+Before=graphical.target
+Conflicts=getty@tty1.service
+# tty1 is the greeter; tty7 is reserved for the launched Wayland session.
+Conflicts=getty@tty7.service
+Before=getty@tty7.service
+# DefaultDependencies=no drops the implicit shutdown ordering, so on poweroff/
+# reboot the compositor's exit would let Restart=always pop a fresh greeter
+# mid-shutdown. Re-add the conflict + ordering so ddm is stopped (not
+# restarted) the moment shutdown begins.
+Conflicts=shutdown.target
+Before=shutdown.target
+# Crash-loop guard: if the greeter (or session) dies >5×/30s, give up and stop
+# so the machine falls back to a usable tty instead of flickering forever.
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+ExecStart=@BINDIR@/ddm
+Type=simple
+# ddm has no reaper: the greeter authenticates then exec()s the compositor in
+# place (the main PID *becomes* the compositor). systemd is the supervisor —
+# when the compositor exits (logout), Restart=always starts a fresh greeter.
+# So no lingering ddm process during the session, and the default
+# control-group KillMode correctly tears the session down on stop/restart.
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Restart=always
+RestartSec=1
+TTYPath=/dev/tty1
+TTYReset=yes
+# Compositor setsid()s + ignores SIGHUP; keep VT hangups from disturbing it.
+TTYVHangup=no
+UtmpIdentifier=tty1
+
+[Install]
+WantedBy=graphical.target

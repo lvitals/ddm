@@ -1,0 +1,5 @@
+option('minimal', type: 'boolean', value: true,
+  description: 'Production greeter: DRM/KMS + STE2 theme only, no TOML/Wayland dev overlay')
+
+option('systemd_unit_dir', type: 'string', value: '',
+  description: 'Override the systemd system unit install dir (default: query systemd.pc)')
